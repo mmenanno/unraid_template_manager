@@ -25,16 +25,16 @@ class UpdateTemplateComparisonsJob < ApplicationJob
         else
           results[:updated] += 1
         end
-      rescue StandardError => e
-        Rails.logger.error("Failed to update comparison for #{local_template.name}: #{e.message}")
+      rescue StandardError => exception
+        Rails.logger.error("Failed to update comparison for #{local_template.name}: #{exception.message}")
         results[:errors] += 1
       end
 
       Rails.logger.info("Template comparison updates completed: #{results[:created]} created, #{results[:updated]} updated, #{results[:errors]} errors")
       results
     end
-  rescue StandardError => e
-    Rails.logger.error("Template comparison update failed: #{e.message}")
+  rescue StandardError => exception
+    Rails.logger.error("Template comparison update failed: #{exception.message}")
     raise
   end
 

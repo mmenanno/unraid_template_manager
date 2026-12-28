@@ -42,14 +42,14 @@ class SyncCommunityTemplatesJob < ApplicationJob
             error: "No matching Community Applications template found",
           }
         end
-      rescue StandardError => e
-        Rails.logger.error("Failed to sync community template for #{local_template.repository}: #{e.message}")
+      rescue StandardError => exception
+        Rails.logger.error("Failed to sync community template for #{local_template.repository}: #{exception.message}")
         results[:errors] += 1
         results[:error_details] << {
           template: local_template.name,
           repository: local_template.repository,
           search_repository: search_repository,
-          error: e.message,
+          error: exception.message,
         }
       end
 
@@ -57,9 +57,9 @@ class SyncCommunityTemplatesJob < ApplicationJob
 
       job_run.complete!(results)
       results
-    rescue StandardError => e
-      Rails.logger.error("Community template sync failed: #{e.message}")
-      job_run.fail!(e.message)
+    rescue StandardError => exception
+      Rails.logger.error("Community template sync failed: #{exception.message}")
+      job_run.fail!(exception.message)
       raise
     end
   end
@@ -121,8 +121,8 @@ class SyncCommunityTemplatesJob < ApplicationJob
       Rails.logger.warn("Failed to fetch template XML from #{template_url}: #{response.status}")
       nil
     end
-  rescue StandardError => e
-    Rails.logger.error("Error fetching template XML from #{template_url}: #{e.message}")
+  rescue StandardError => exception
+    Rails.logger.error("Error fetching template XML from #{template_url}: #{exception.message}")
     nil
   end
 
@@ -131,8 +131,8 @@ class SyncCommunityTemplatesJob < ApplicationJob
 
     doc = Nokogiri::XML(xml_content)
     doc.at("WebUI")&.text&.strip
-  rescue StandardError => e
-    Rails.logger.debug { "Could not extract WebUI from XML: #{e.message}" }
+  rescue StandardError => exception
+    Rails.logger.debug { "Could not extract WebUI from XML: #{exception.message}" }
     nil
   end
 

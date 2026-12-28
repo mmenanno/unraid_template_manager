@@ -72,7 +72,7 @@ class TemplateComparisonsController < ApplicationController
   private
 
   def find_comparison
-    @comparison = TemplateComparison.find(params[:id])
+    @comparison = TemplateComparison.find(params.expect(:id))
   end
 
   def permitted_user_choices

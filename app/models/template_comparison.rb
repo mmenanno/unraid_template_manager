@@ -36,7 +36,7 @@ class TemplateComparison < ApplicationRecord
 
   def set_user_choice(field_name, choice)
     self.user_choices ||= {}
-    self.user_choices[field_name] = choice
+    user_choices[field_name] = choice
   end
 
   def manual_edit_for_field(field_name)
@@ -47,7 +47,7 @@ class TemplateComparison < ApplicationRecord
 
   def set_manual_edit(field_name, value)
     self.manual_edits ||= {}
-    self.manual_edits[field_name] = value
+    manual_edits[field_name] = value
   end
 
   def manual_edit?(field_name)

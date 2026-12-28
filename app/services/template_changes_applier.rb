@@ -24,9 +24,9 @@ class TemplateChangesApplier
     end
 
     true
-  rescue StandardError => e
-    Rails.logger.error("Failed to apply template changes: #{e.message}")
-    raise ApplyError, "Failed to apply changes: #{e.message}"
+  rescue StandardError => exception
+    Rails.logger.error("Failed to apply template changes: #{exception.message}")
+    raise ApplyError, "Failed to apply changes: #{exception.message}"
   end
 
   def preview_changes
@@ -79,8 +79,8 @@ class TemplateChangesApplier
 
   def ensure_backup_directory!
     FileUtils.mkdir_p(@backup_directory)
-  rescue StandardError => e
-    raise BackupError, "Could not create backup directory: #{e.message}"
+  rescue StandardError => exception
+    raise BackupError, "Could not create backup directory: #{exception.message}"
   end
 
   def backup_original_template!
@@ -101,8 +101,8 @@ class TemplateChangesApplier
     Rails.logger.info("Backed up template to: #{backup_path}")
 
     backup_path
-  rescue StandardError => e
-    raise BackupError, "Failed to backup original template: #{e.message}"
+  rescue StandardError => exception
+    raise BackupError, "Failed to backup original template: #{exception.message}"
   end
 
   def apply_user_choices!
@@ -254,8 +254,8 @@ class TemplateChangesApplier
 
     File.write(@local_template.local_path, @local_template.xml_content)
     Rails.logger.info("Updated template file: #{@local_template.local_path}")
-  rescue StandardError => e
-    raise ApplyError, "Failed to update template file: #{e.message}"
+  rescue StandardError => exception
+    raise ApplyError, "Failed to update template file: #{exception.message}"
   end
 
   def build_config_preview(diff)

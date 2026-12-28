@@ -94,7 +94,7 @@ class TemplatesController < ApplicationController
   private
 
   def find_template
-    @template = Template.find(params[:id])
+    @template = Template.find(params.expect(:id))
   end
 
   def template_params

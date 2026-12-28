@@ -17,8 +17,8 @@ class LocalTemplateScanner
 
     xml_files.filter_map do |file_path|
       process_template_file(file_path)
-    rescue FileReadError => e
-      Rails.logger.error("Failed to process #{file_path}: #{e.message}")
+    rescue FileReadError => exception
+      Rails.logger.error("Failed to process #{file_path}: #{exception.message}")
       nil
     end
   end
@@ -100,8 +100,8 @@ class LocalTemplateScanner
     return unless parsed_xml
 
     extract_template_data(parsed_xml, xml_content, file_path)
-  rescue StandardError => e
-    raise FileReadError, "Error processing #{file_path}: #{e.message}"
+  rescue StandardError => exception
+    raise FileReadError, "Error processing #{file_path}: #{exception.message}"
   end
 
   def read_file_safely(file_path)
@@ -109,16 +109,16 @@ class LocalTemplateScanner
   rescue Encoding::InvalidByteSequenceError
     # Try reading as binary and force UTF-8 encoding
     File.read(file_path, encoding: "binary").force_encoding("utf-8")
-  rescue StandardError => e
-    raise FileReadError, "Could not read file #{file_path}: #{e.message}"
+  rescue StandardError => exception
+    raise FileReadError, "Could not read file #{file_path}: #{exception.message}"
   end
 
   def parse_xml_safely(xml_content, file_path)
     Nokogiri::XML(xml_content) do |config|
       config.strict.nonet
     end
-  rescue Nokogiri::XML::SyntaxError => e
-    Rails.logger.warn("Invalid XML in #{file_path}: #{e.message}")
+  rescue Nokogiri::XML::SyntaxError => exception
+    Rails.logger.warn("Invalid XML in #{file_path}: #{exception.message}")
     nil
   end
 

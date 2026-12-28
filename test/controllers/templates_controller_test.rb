@@ -28,7 +28,7 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
       },
     }
 
-    assert_redirected_to @local_template
+    assert_redirected_to(@local_template)
     @local_template.reload
 
     assert_predicate(@local_template, :not_in_community?)
@@ -44,7 +44,7 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
       },
     }
 
-    assert_redirected_to @local_template
+    assert_redirected_to(@local_template)
     @local_template.reload
 
     refute_predicate(@local_template, :not_in_community?)
@@ -57,7 +57,7 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
       },
     }
 
-    assert_redirected_to @local_template
+    assert_redirected_to(@local_template)
     @local_template.reload
     # Should remain false when not provided (checkbox behavior)
     refute_predicate(@local_template, :not_in_community?)
@@ -66,18 +66,18 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
   test "should get index with all templates by default" do
     get templates_path
 
-    assert_response :success
-    assert_includes response.body, @local_template.name
-    assert_includes response.body, @local_template_two.name
+    assert_response(:success)
+    assert_includes(response.body, @local_template.name)
+    assert_includes(response.body, @local_template_two.name)
   end
 
   test "should filter templates by search query" do
     get templates_path, params: { search: "Another" }
 
-    assert_response :success
-    assert_includes response.body, @local_template_two.name
+    assert_response(:success)
+    assert_includes(response.body, @local_template_two.name)
     # Should not include the first template
-    refute_includes response.body, "Test App"
+    refute_includes(response.body, "Test App")
   end
 
   test "should filter templates by status" do
@@ -86,8 +86,8 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
 
     get templates_path, params: { status_filter: "not_in_community" }
 
-    assert_response :success
-    assert_includes response.body, @local_template.name
+    assert_response(:success)
+    assert_includes(response.body, @local_template.name)
   end
 
   test "should combine search and status filters" do
@@ -95,8 +95,8 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
 
     get templates_path, params: { search: "Another", status_filter: "not_in_community" }
 
-    assert_response :success
-    assert_includes response.body, @local_template_two.name
+    assert_response(:success)
+    assert_includes(response.body, @local_template_two.name)
   end
 
   test "should handle sorting with filters" do
@@ -106,50 +106,50 @@ class TemplatesControllerTest < ActionDispatch::IntegrationTest
       sort_direction: "desc",
     }
 
-    assert_response :success
+    assert_response(:success)
     # Both templates contain "App" in their name
-    assert_includes response.body, @local_template.name
-    assert_includes response.body, @local_template_two.name
+    assert_includes(response.body, @local_template.name)
+    assert_includes(response.body, @local_template_two.name)
   end
 
   test "should display stats that reflect filtered results" do
     get templates_path
 
-    assert_response :success
+    assert_response(:success)
 
     # Should show stats for all templates
-    assert_includes response.body, "Total Templates"
-    assert_includes response.body, "Pending Reviews"
-    assert_includes response.body, "Up to Date"
+    assert_includes(response.body, "Total Templates")
+    assert_includes(response.body, "Pending Reviews")
+    assert_includes(response.body, "Up to Date")
 
     # Should show the count of templates in the results text
-    assert_includes response.body, "Showing 2 templates"
+    assert_includes(response.body, "Showing 2 templates")
   end
 
   test "should update displayed stats when search filter is applied" do
     # Test with a search that should return one result
     get templates_path, params: { search: "Another" }
 
-    assert_response :success
+    assert_response(:success)
 
     # Should show filtered results count
-    assert_includes response.body, "Showing 1 templates"
-    assert_includes response.body, "(filtered)"
+    assert_includes(response.body, "Showing 1 templates")
+    assert_includes(response.body, "(filtered)")
 
     # Should still show the template that matches
-    assert_includes response.body, @local_template_two.name
+    assert_includes(response.body, @local_template_two.name)
   end
 
   test "should show zero count when no templates match filter" do
     get templates_path, params: { search: "nonexistent" }
 
-    assert_response :success
+    assert_response(:success)
 
     # Should show zero results
-    assert_includes response.body, "Showing 0 templates"
-    assert_includes response.body, "(filtered)"
+    assert_includes(response.body, "Showing 0 templates")
+    assert_includes(response.body, "(filtered)")
 
     # Should show empty state message
-    assert_includes response.body, "No templates match your filters"
+    assert_includes(response.body, "No templates match your filters")
   end
 end

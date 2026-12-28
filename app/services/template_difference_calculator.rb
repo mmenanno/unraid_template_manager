@@ -143,8 +143,8 @@ class TemplateDifferenceCalculator
           display: config_node["Display"] || "always",
         }
       end
-    rescue Nokogiri::XML::SyntaxError => e
-      Rails.logger.error("Failed to parse XML for template #{template.name}: #{e.message}")
+    rescue Nokogiri::XML::SyntaxError => exception
+      Rails.logger.error("Failed to parse XML for template #{template.name}: #{exception.message}")
     end
 
     configs

@@ -76,8 +76,8 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: nil,
     )
 
-    refute_predicate comparison, :valid?
-    assert_includes comparison.errors[:status], "can't be blank"
+    refute_predicate(comparison, :valid?)
+    assert_includes(comparison.errors[:status], "can't be blank")
   end
 
   test "should validate status inclusion" do
@@ -87,8 +87,8 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: "invalid_status",
     )
 
-    refute_predicate comparison, :valid?
-    assert_includes comparison.errors[:status], "is not included in the list"
+    refute_predicate(comparison, :valid?)
+    assert_includes(comparison.errors[:status], "is not included in the list")
   end
 
   test "should validate uniqueness of local_template_id scoped to community_template_id" do
@@ -98,30 +98,30 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: "pending",
     )
 
-    refute_predicate duplicate_comparison, :valid?
-    assert_includes duplicate_comparison.errors[:local_template_id], "has already been taken"
+    refute_predicate(duplicate_comparison, :valid?)
+    assert_includes(duplicate_comparison.errors[:local_template_id], "has already been taken")
   end
 
   test "should identify pending status correctly" do
-    assert_predicate @comparison, :pending?
-    refute_predicate @comparison, :reviewed?
-    refute_predicate @comparison, :applied?
+    assert_predicate(@comparison, :pending?)
+    refute_predicate(@comparison, :reviewed?)
+    refute_predicate(@comparison, :applied?)
   end
 
   test "should identify reviewed status correctly" do
     @comparison.update!(status: "reviewed")
 
-    refute_predicate @comparison, :pending?
-    assert_predicate @comparison, :reviewed?
-    refute_predicate @comparison, :applied?
+    refute_predicate(@comparison, :pending?)
+    assert_predicate(@comparison, :reviewed?)
+    refute_predicate(@comparison, :applied?)
   end
 
   test "should identify applied status correctly" do
     @comparison.update!(status: "applied")
 
-    refute_predicate @comparison, :pending?
-    refute_predicate @comparison, :reviewed?
-    assert_predicate @comparison, :applied?
+    refute_predicate(@comparison, :pending?)
+    refute_predicate(@comparison, :reviewed?)
+    assert_predicate(@comparison, :applied?)
   end
 
   test "should scope pending comparisons correctly" do
@@ -149,8 +149,8 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: "reviewed",
     )
 
-    assert_includes TemplateComparison.pending, @comparison
-    refute_includes TemplateComparison.pending, reviewed_comparison
+    assert_includes(TemplateComparison.pending, @comparison)
+    refute_includes(TemplateComparison.pending, reviewed_comparison)
   end
 
   test "should scope reviewed comparisons correctly" do
@@ -178,8 +178,8 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: "reviewed",
     )
 
-    assert_includes TemplateComparison.reviewed, reviewed_comparison
-    refute_includes TemplateComparison.reviewed, @comparison
+    assert_includes(TemplateComparison.reviewed, reviewed_comparison)
+    refute_includes(TemplateComparison.reviewed, @comparison)
   end
 
   test "should scope applied comparisons correctly" do
@@ -207,58 +207,58 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       status: "applied",
     )
 
-    assert_includes TemplateComparison.applied, applied_comparison
-    refute_includes TemplateComparison.applied, @comparison
+    assert_includes(TemplateComparison.applied, applied_comparison)
+    refute_includes(TemplateComparison.applied, @comparison)
   end
 
   test "differences? should return true when differences exist" do
     @comparison.differences = { "network" => { "local" => "bridge", "community" => "host" } }
 
-    assert_predicate @comparison, :differences?
+    assert_predicate(@comparison, :differences?)
   end
 
   test "differences? should return false when no differences exist" do
     @comparison.differences = {}
 
-    refute_predicate @comparison, :differences?
+    refute_predicate(@comparison, :differences?)
 
     @comparison.differences = nil
 
-    refute_predicate @comparison, :differences?
+    refute_predicate(@comparison, :differences?)
   end
 
   test "user_choices_for_field should return correct choice" do
     @comparison.user_choices = { "network" => "community" }
 
-    assert_equal "community", @comparison.user_choices_for_field("network")
-    assert_nil @comparison.user_choices_for_field("nonexistent")
+    assert_equal("community", @comparison.user_choices_for_field("network"))
+    assert_nil(@comparison.user_choices_for_field("nonexistent"))
   end
 
   test "set_user_choice should set choice correctly" do
     @comparison.set_user_choice("network", "community")
 
-    assert_equal "community", @comparison.user_choices["network"]
+    assert_equal("community", @comparison.user_choices["network"])
 
     @comparison.set_user_choice("webui", "local")
 
-    assert_equal "local", @comparison.user_choices["webui"]
-    assert_equal "community", @comparison.user_choices["network"]
+    assert_equal("local", @comparison.user_choices["webui"])
+    assert_equal("community", @comparison.user_choices["network"])
   end
 
   test "calculate_differences! should populate differences" do
-    assert_nil @comparison.differences
-    assert_nil @comparison.last_compared_at
+    assert_nil(@comparison.differences)
+    assert_nil(@comparison.last_compared_at)
 
     @comparison.calculate_differences!
     @comparison.reload
 
-    assert_predicate @comparison.differences, :present?
-    assert_predicate @comparison.last_compared_at, :present?
-    assert_includes @comparison.differences, "network"
+    assert_predicate(@comparison.differences, :present?)
+    assert_predicate(@comparison.last_compared_at, :present?)
+    assert_includes(@comparison.differences, "network")
   end
 
   test "apply_changes! should fail when not reviewed" do
-    refute @comparison.apply_changes!
+    refute(@comparison.apply_changes!)
   end
 
   test "apply_changes! should succeed when reviewed with user choices" do
@@ -268,15 +268,15 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       user_choices: { "network" => "community" },
     )
 
-    assert @comparison.apply_changes!
+    assert(@comparison.apply_changes!)
     @comparison.reload
 
-    assert_equal "applied", @comparison.status
-    assert_predicate @comparison.applied_at, :present?
+    assert_equal("applied", @comparison.status)
+    assert_predicate(@comparison.applied_at, :present?)
   end
 
   test "apply_changes? should return false when not reviewed" do
-    refute_predicate @comparison, :apply_changes?
+    refute_predicate(@comparison, :apply_changes?)
   end
 
   test "apply_changes? should return true when successfully applied" do
@@ -286,11 +286,11 @@ class TemplateComparisonTest < ActiveSupport::TestCase
       user_choices: { "network" => "community" },
     )
 
-    assert_predicate @comparison, :apply_changes?
+    assert_predicate(@comparison, :apply_changes?)
     @comparison.reload
 
-    assert_equal "applied", @comparison.status
-    assert_predicate @comparison.applied_at, :present?
+    assert_equal("applied", @comparison.status)
+    assert_predicate(@comparison.applied_at, :present?)
   end
 
   test "preview_changes should return empty hash when not reviewed" do
@@ -308,26 +308,26 @@ class TemplateComparisonTest < ActiveSupport::TestCase
 
     preview = @comparison.preview_changes
 
-    assert_predicate preview, :present?
-    assert_predicate preview[:basic_fields], :present?
+    assert_predicate(preview, :present?)
+    assert_predicate(preview[:basic_fields], :present?)
   end
 
   test "manual_edit_for_field should return correct edit" do
     @comparison.manual_edits = { "network" => "custom_network" }
 
-    assert_equal "custom_network", @comparison.manual_edit_for_field("network")
-    assert_nil @comparison.manual_edit_for_field("nonexistent")
+    assert_equal("custom_network", @comparison.manual_edit_for_field("network"))
+    assert_nil(@comparison.manual_edit_for_field("nonexistent"))
   end
 
   test "set_manual_edit should set edit correctly" do
     @comparison.set_manual_edit("network", "custom_network")
 
-    assert_equal "custom_network", @comparison.manual_edits["network"]
+    assert_equal("custom_network", @comparison.manual_edits["network"])
 
     @comparison.set_manual_edit("webui", "custom_webui")
 
-    assert_equal "custom_webui", @comparison.manual_edits["webui"]
-    assert_equal "custom_network", @comparison.manual_edits["network"]
+    assert_equal("custom_webui", @comparison.manual_edits["webui"])
+    assert_equal("custom_network", @comparison.manual_edits["network"])
   end
 
   test "manual_edit? should return true when edit exists" do

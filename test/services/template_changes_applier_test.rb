@@ -103,11 +103,11 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     # Check that backup was created
     backup_files = Dir.glob(File.join(@backup_dir, "duplicati_backup_*.xml"))
 
-    assert_equal 1, backup_files.size
+    assert_equal(1, backup_files.size)
 
     backup_content = File.read(backup_files.first)
 
-    assert_equal original_content, backup_content
+    assert_equal(original_content, backup_content)
   end
 
   test "should apply user choices to local template" do
@@ -116,8 +116,8 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     @local_template.reload
 
     # Basic fields should be updated based on user choices
-    assert_equal "host", @local_template.network # community choice
-    assert_equal "http://[IP]:[PORT:8200]/web", @local_template.webui # community choice
+    assert_equal("host", @local_template.network) # community choice
+    assert_equal("http://[IP]:[PORT:8200]/web", @local_template.webui) # community choice
   end
 
   test "should update template file with new XML content" do
@@ -126,10 +126,10 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     updated_content = File.read(@template_file)
 
     # Should contain community template changes
-    assert_includes updated_content, "<Network>host</Network>"
-    assert_includes updated_content, "<WebUI>http://[IP]:[PORT:8200]/web</WebUI>"
-    assert_includes updated_content, "Web interface port"
-    assert_includes updated_content, 'Name="Backups"'
+    assert_includes(updated_content, "<Network>host</Network>")
+    assert_includes(updated_content, "<WebUI>http://[IP]:[PORT:8200]/web</WebUI>")
+    assert_includes(updated_content, "Web interface port")
+    assert_includes(updated_content, 'Name="Backups"')
   end
 
   test "should mark comparison as applied" do
@@ -137,31 +137,31 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     @comparison.reload
 
-    assert_equal "applied", @comparison.status
-    refute_nil @comparison.applied_at
+    assert_equal("applied", @comparison.status)
+    refute_nil(@comparison.applied_at)
   end
 
   test "should preview basic field changes" do
     preview = @applier.preview_changes
 
-    assert_predicate preview[:basic_fields], :present?
-    assert_equal "bridge", preview[:basic_fields]["Network"][:from]
-    assert_equal "host", preview[:basic_fields]["Network"][:to]
+    assert_predicate(preview[:basic_fields], :present?)
+    assert_equal("bridge", preview[:basic_fields]["Network"][:from])
+    assert_equal("host", preview[:basic_fields]["Network"][:to])
   end
 
   test "should preview config changes" do
     preview = @applier.preview_changes
 
-    assert_predicate preview[:configs], :present?
-    assert_includes preview[:configs], "WebUI"
-    assert_includes preview[:configs], "Backups"
+    assert_predicate(preview[:configs], :present?)
+    assert_includes(preview[:configs], "WebUI")
+    assert_includes(preview[:configs], "Backups")
   end
 
   test "should generate XML preview" do
     preview = @applier.preview_changes
 
-    assert_predicate preview[:xml_preview], :present?
-    assert_includes preview[:xml_preview], "<Network>host</Network>"
+    assert_predicate(preview[:xml_preview], :present?)
+    assert_includes(preview[:xml_preview], "<Network>host</Network>")
   end
 
   test "should handle XML generation with mixed user choices" do
@@ -178,12 +178,12 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     updated_content = File.read(@template_file)
 
     # Should have local network but community WebUI
-    assert_includes updated_content, "<Network>bridge</Network>"
-    assert_includes updated_content, "<WebUI>http://[IP]:[PORT:8200]/web</WebUI>"
+    assert_includes(updated_content, "<Network>bridge</Network>")
+    assert_includes(updated_content, "<WebUI>http://[IP]:[PORT:8200]/web</WebUI>")
     # Should have local WebUI config description
-    assert_includes updated_content, "WebUI port"
+    assert_includes(updated_content, "WebUI port")
     # Should have new Backups config
-    assert_includes updated_content, 'Name="Backups"'
+    assert_includes(updated_content, 'Name="Backups"')
   end
 
   test "should handle file write errors gracefully" do
@@ -197,7 +197,7 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     # Comparison should not be marked as applied
     @comparison.reload
 
-    assert_equal "reviewed", @comparison.status
+    assert_equal("reviewed", @comparison.status)
   end
 
   test "should handle missing template file" do
@@ -213,11 +213,11 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
   test "should create backup directory if it doesn't exist" do
     FileUtils.rm_rf(@backup_dir)
 
-    refute Dir.exist?(@backup_dir)
+    refute(Dir.exist?(@backup_dir))
 
     @applier.apply!
 
-    assert Dir.exist?(@backup_dir)
+    assert(Dir.exist?(@backup_dir))
   end
 
   test "should generate valid XML with new configs" do
@@ -227,14 +227,14 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     # Should be valid XML
     parsed = Nokogiri::XML(xml_content)
 
-    assert_empty parsed.errors, "Generated XML should be valid"
+    assert_empty(parsed.errors, "Generated XML should be valid")
 
     # Should contain new config
     backups_config = parsed.xpath("//Config[@Name='Backups']").first
 
-    refute_nil backups_config
-    assert_equal "/backups", backups_config["Target"]
-    assert_equal "Backup storage", backups_config["Description"]
+    refute_nil(backups_config)
+    assert_equal("/backups", backups_config["Target"])
+    assert_equal("Backup storage", backups_config["Description"])
   end
 
   test "should convert single-word community categories to UnRAID format with trailing colon" do
@@ -243,7 +243,7 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     result = applier.send(:convert_category_to_unraid_format, community_category)
 
-    assert_equal "Downloaders:", result
+    assert_equal("Downloaders:", result)
   end
 
   test "should convert multi-part community categories to UnRAID format without trailing colon" do
@@ -252,7 +252,7 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     result = applier.send(:convert_category_to_unraid_format, community_category)
 
-    assert_equal "Tools:Utilities", result
+    assert_equal("Tools:Utilities", result)
   end
 
   test "should convert complex community categories to UnRAID format" do
@@ -261,15 +261,15 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     result = applier.send(:convert_category_to_unraid_format, community_category)
 
-    assert_equal "MediaApp:Video:Other", result
+    assert_equal("MediaApp:Video:Other", result)
   end
 
   test "should handle empty and nil categories in conversion" do
     applier = TemplateChangesApplier.new(@comparison)
 
-    assert_nil applier.send(:convert_category_to_unraid_format, nil)
-    assert_equal "", applier.send(:convert_category_to_unraid_format, "")
-    assert_equal "  ", applier.send(:convert_category_to_unraid_format, "  ")
+    assert_nil(applier.send(:convert_category_to_unraid_format, nil))
+    assert_equal("", applier.send(:convert_category_to_unraid_format, ""))
+    assert_equal("  ", applier.send(:convert_category_to_unraid_format, "  "))
   end
 
   test "should apply category changes with proper UnRAID format conversion" do
@@ -299,7 +299,7 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     updated_content = File.read(@template_file)
 
-    assert_includes updated_content, "<Category>Downloaders:</Category>"
+    assert_includes(updated_content, "<Category>Downloaders:</Category>")
   end
 
   test "should use manual edits when available for basic fields" do
@@ -317,18 +317,18 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
 
     applier = TemplateChangesApplier.new(@comparison)
 
-    assert applier.apply!
+    assert(applier.apply!)
 
     @local_template.reload
 
-    assert_equal "custom_network", @local_template.network
-    assert_equal "http://[IP]:[PORT:8300]/custom", @local_template.webui
+    assert_equal("custom_network", @local_template.network)
+    assert_equal("http://[IP]:[PORT:8300]/custom", @local_template.webui)
 
     # Check that local template file was updated with manual edits
     updated_content = File.read(@template_file)
 
-    assert_includes updated_content, "<Network>custom_network</Network>"
-    assert_includes updated_content, "<WebUI>http://[IP]:[PORT:8300]/custom</WebUI>"
+    assert_includes(updated_content, "<Network>custom_network</Network>")
+    assert_includes(updated_content, "<WebUI>http://[IP]:[PORT:8300]/custom</WebUI>")
   end
 
   test "should use manual edits for config field changes" do
@@ -356,6 +356,6 @@ class TemplateChangesApplierTest < ActiveSupport::TestCase
     applier = TemplateChangesApplier.new(@comparison)
     updated_xml = applier.send(:generate_updated_xml)
 
-    assert_includes updated_xml, 'Description="Custom web interface port"'
+    assert_includes(updated_xml, 'Description="Custom web interface port"')
   end
 end
