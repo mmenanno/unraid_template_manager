@@ -68,26 +68,26 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
   test "should detect network field differences" do
     differences = @calculator.calculate
 
-    assert_includes differences, "network"
-    assert_equal "bridge", differences["network"]["local"]
-    assert_equal "host", differences["network"]["community"]
-    assert_equal "basic_field", differences["network"]["type"]
+    assert_includes(differences, "network")
+    assert_equal("bridge", differences["network"]["local"])
+    assert_equal("host", differences["network"]["community"])
+    assert_equal("basic_field", differences["network"]["type"])
   end
 
   test "should detect webui field differences" do
     differences = @calculator.calculate
 
-    assert_includes differences, "webui"
-    assert_equal "http://[IP]:[PORT:8200]", differences["webui"]["local"]
-    assert_equal "http://[IP]:[PORT:8200]/web", differences["webui"]["community"]
+    assert_includes(differences, "webui")
+    assert_equal("http://[IP]:[PORT:8200]", differences["webui"]["local"])
+    assert_equal("http://[IP]:[PORT:8200]/web", differences["webui"]["community"])
   end
 
   test "should detect description field differences" do
     differences = @calculator.calculate
 
-    assert_includes differences, "description"
-    assert_equal "Duplicati is a backup client", differences["description"]["local"]
-    assert_equal "Duplicati is a backup client that stores encrypted backups", differences["description"]["community"]
+    assert_includes(differences, "description")
+    assert_equal("Duplicati is a backup client", differences["description"]["local"])
+    assert_equal("Duplicati is a backup client that stores encrypted backups", differences["description"]["community"])
   end
 
   test "should ignore HTML tag differences in description field" do
@@ -130,7 +130,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     differences = calculator.calculate
 
     # Should not detect a difference since the content is the same after stripping tags
-    refute_includes differences, "description"
+    refute_includes(differences, "description")
   end
 
   test "should still detect real content differences in description field with HTML tags" do
@@ -173,36 +173,36 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     differences = calculator.calculate
 
     # Should detect a difference since the content is different after stripping tags
-    assert_includes differences, "description"
-    assert_equal "MongoDBMongoDB is a database", differences["description"]["local"]
-    assert_equal "MongoDBMongoDB is a NoSQL database", differences["description"]["community"]
+    assert_includes(differences, "description")
+    assert_equal("MongoDBMongoDB is a database", differences["description"]["local"])
+    assert_equal("MongoDBMongoDB is a NoSQL database", differences["description"]["community"])
   end
 
   test "should detect config differences" do
     differences = @calculator.calculate
 
     # WebUI config should have description difference
-    assert_includes differences, "config_WebUI"
+    assert_includes(differences, "config_WebUI")
     config_diff = differences["config_WebUI"]
 
-    assert_equal "config", config_diff["type"]
-    assert_equal "WebUI", config_diff["config_name"]
-    assert_includes config_diff["field_differences"], "description"
-    assert_equal "WebUI port", config_diff["field_differences"]["description"]["local"]
-    assert_equal "Web interface port", config_diff["field_differences"]["description"]["community"]
+    assert_equal("config", config_diff["type"])
+    assert_equal("WebUI", config_diff["config_name"])
+    assert_includes(config_diff["field_differences"], "description")
+    assert_equal("WebUI port", config_diff["field_differences"]["description"]["local"])
+    assert_equal("Web interface port", config_diff["field_differences"]["description"]["community"])
   end
 
   test "should detect new configs" do
     differences = @calculator.calculate
 
     # Backups config only exists in community template
-    assert_includes differences, "new_config_Backups"
+    assert_includes(differences, "new_config_Backups")
     new_config = differences["new_config_Backups"]
 
-    assert_equal "new_config", new_config["type"]
-    assert_equal "Backups", new_config["config_name"]
-    assert_equal "/backups", new_config["community"][:target]
-    assert_equal "Backup storage", new_config["community"][:description]
+    assert_equal("new_config", new_config["type"])
+    assert_equal("Backups", new_config["config_name"])
+    assert_equal("/backups", new_config["community"][:target])
+    assert_equal("Backup storage", new_config["community"][:description])
   end
 
   test "should detect removed configs" do
@@ -211,11 +211,11 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     differences = calculator.calculate
 
     # From this perspective, Backups config was removed
-    assert_includes differences, "removed_config_Backups"
+    assert_includes(differences, "removed_config_Backups")
     removed_config = differences["removed_config_Backups"]
 
-    assert_equal "removed_config", removed_config["type"]
-    assert_equal "Backups", removed_config["config_name"]
+    assert_equal("removed_config", removed_config["type"])
+    assert_equal("Backups", removed_config["config_name"])
   end
 
   test "should handle identical templates" do
@@ -260,7 +260,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template_with_values, community_template_identical)
     differences = calculator.calculate
 
-    assert_empty differences
+    assert_empty(differences)
   end
 
   test "should normalize whitespace and empty values" do
@@ -277,9 +277,9 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    assert_includes differences, "network"
-    assert_equal "bridge", differences["network"]["local"] # Normalized
-    assert_nil differences["network"]["community"] # Empty string normalized to nil
+    assert_includes(differences, "network")
+    assert_equal("bridge", differences["network"]["local"]) # Normalized
+    assert_nil(differences["network"]["community"]) # Empty string normalized to nil
   end
 
   test "should handle malformed XML gracefully" do
@@ -292,7 +292,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     assert_nothing_raised do
       differences = calculator.calculate
 
-      assert_kind_of Hash, differences
+      assert_kind_of(Hash, differences)
     end
   end
 
@@ -306,7 +306,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should normalize multi-part categories with colon-to-hyphen conversion" do
@@ -319,7 +319,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should normalize categories with trailing content" do
@@ -332,7 +332,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should normalize complex multi-category strings" do
@@ -345,7 +345,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should detect legitimate category differences" do
@@ -358,9 +358,9 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    assert_includes differences, "category"
-    assert_equal "Tools-Utilities", differences["category"]["local"]
-    assert_equal "MediaApp-Video", differences["category"]["community"]
+    assert_includes(differences, "category")
+    assert_equal("Tools-Utilities", differences["category"]["local"])
+    assert_equal("MediaApp-Video", differences["category"]["community"])
   end
 
   test "should handle empty and nil categories" do
@@ -373,7 +373,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should skip normalization for exact category matches" do
@@ -386,7 +386,7 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
   end
 
   test "should skip normalization for any exact field matches" do
@@ -403,10 +403,10 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
-    refute_includes differences, "description"
+    refute_includes(differences, "category")
+    refute_includes(differences, "description")
 
-    assert_includes differences, "webui"
+    assert_includes(differences, "webui")
   end
 
   test "should preserve original values when no normalization is needed" do
@@ -419,9 +419,9 @@ class TemplateDifferenceCalculatorTest < ActiveSupport::TestCase
     calculator = TemplateDifferenceCalculator.new(local_template, community_template)
     differences = calculator.calculate
 
-    refute_includes differences, "category"
+    refute_includes(differences, "category")
 
-    assert_equal "Custom:Category:With:Colons", local_template.category
-    assert_equal "Custom:Category:With:Colons", community_template.category
+    assert_equal("Custom:Category:With:Colons", local_template.category)
+    assert_equal("Custom:Category:With:Colons", community_template.category)
   end
 end

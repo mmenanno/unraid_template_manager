@@ -58,8 +58,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     feed_data = @client.fetch_feed
 
-    assert_equal 4, feed_data["applist"].size
-    assert_equal "duplicati", feed_data["applist"].first["Name"]
+    assert_equal(4, feed_data["applist"].size)
+    assert_equal("duplicati", feed_data["applist"].first["Name"])
   end
 
   test "should raise FeedUnavailableError on network error" do
@@ -84,8 +84,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     template_data = @client.find_template_by_repository("lscr.io/linuxserver/duplicati:latest")
 
-    refute_nil template_data
-    assert_equal "duplicati", template_data["Name"]
+    refute_nil(template_data)
+    assert_equal("duplicati", template_data["Name"])
   end
 
   test "should find template by normalized repository" do
@@ -94,8 +94,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
     # Test finding with different repository formats (matching the sample data)
     template_data = @client.find_template_by_repository("linuxserver/duplicati:latest")
 
-    refute_nil template_data
-    assert_equal "duplicati", template_data["Name"]
+    refute_nil(template_data)
+    assert_equal("duplicati", template_data["Name"])
   end
 
   test "should return nil when template not found" do
@@ -103,7 +103,7 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     template_data = @client.find_template_by_repository("nonexistent/app")
 
-    assert_nil template_data
+    assert_nil(template_data)
   end
 
   test "should prefer main template over variants when multiple matches" do
@@ -113,9 +113,9 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
     # Should prefer "MongoDB" because it starts with "mongo"
     template_data = @client.find_template_by_repository("mongo")
 
-    refute_nil template_data
-    assert_equal "MongoDB", template_data["Name"]
-    assert_equal "mongo", template_data["Repository"]
+    refute_nil(template_data)
+    assert_equal("MongoDB", template_data["Name"])
+    assert_equal("mongo", template_data["Repository"])
   end
 
   test "should prefer template with shortest name when multiple official matches" do
@@ -125,9 +125,9 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
     # Both MongoDB and Gathio-MongoDB are official, but MongoDB has shorter name
     template_data = @client.find_template_by_repository("mongo:latest")
 
-    refute_nil template_data
+    refute_nil(template_data)
     # Should find MongoDB because it has shorter name among official matches
-    assert_equal "MongoDB", template_data["Name"]
+    assert_equal("MongoDB", template_data["Name"])
   end
 
   test "should handle single match correctly" do
@@ -136,8 +136,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
     # duplicati should be found normally as there's only one match
     template_data = @client.find_template_by_repository("linuxserver/duplicati")
 
-    refute_nil template_data
-    assert_equal "duplicati", template_data["Name"]
+    refute_nil(template_data)
+    assert_equal("duplicati", template_data["Name"])
   end
 
   test "should search templates by query" do
@@ -145,8 +145,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     results = @client.search_templates("backup")
 
-    assert_equal 1, results.size
-    assert_equal "duplicati", results.first["Name"]
+    assert_equal(1, results.size)
+    assert_equal("duplicati", results.first["Name"])
   end
 
   test "should search templates by name" do
@@ -154,8 +154,8 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     results = @client.search_templates("plex")
 
-    assert_equal 1, results.size
-    assert_equal "plex", results.first["Name"]
+    assert_equal(1, results.size)
+    assert_equal("plex", results.first["Name"])
   end
 
   test "should return empty array when no search matches" do
@@ -163,7 +163,7 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     results = @client.search_templates("nonexistent")
 
-    assert_empty results
+    assert_empty(results)
   end
 
   test "should convert app data to template" do
@@ -180,19 +180,19 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
 
     template = @client.convert_to_template(app_data)
 
-    assert_equal "duplicati", template.name
-    assert_equal "lscr.io/linuxserver/duplicati:latest", template.repository
-    assert_equal "community", template.source
-    assert_equal "bridge", template.network
-    assert_equal "Backup:", template.category
-    refute_nil template.xml_content
-    assert_includes template.xml_content, "<Name>duplicati</Name>"
+    assert_equal("duplicati", template.name)
+    assert_equal("lscr.io/linuxserver/duplicati:latest", template.repository)
+    assert_equal("community", template.source)
+    assert_equal("bridge", template.network)
+    assert_equal("Backup:", template.category)
+    refute_nil(template.xml_content)
+    assert_includes(template.xml_content, "<Name>duplicati</Name>")
   end
 
   test "should handle nil app data" do
     template = @client.convert_to_template(nil)
 
-    assert_nil template
+    assert_nil(template)
   end
 
   test "should build valid XML from app data" do
@@ -206,10 +206,10 @@ class CommunityApplicationsClientTest < ActiveSupport::TestCase
     template = @client.convert_to_template(app_data)
     parsed_xml = Nokogiri::XML(template.xml_content)
 
-    assert_equal "test-app", parsed_xml.at("Name").text
-    assert_equal "test/app:latest", parsed_xml.at("Repository").text
-    assert_equal "bridge", parsed_xml.at("Network").text
-    assert_equal "Test application", parsed_xml.at("Overview").text
+    assert_equal("test-app", parsed_xml.at("Name").text)
+    assert_equal("test/app:latest", parsed_xml.at("Repository").text)
+    assert_equal("bridge", parsed_xml.at("Network").text)
+    assert_equal("Test application", parsed_xml.at("Overview").text)
   end
 
   private

@@ -121,11 +121,11 @@ class Template < ApplicationRecord
       template_configs.create!(deduplicated_configs) if deduplicated_configs.any?
 
       Rails.logger.info("Synced #{deduplicated_configs.size} configs for template: #{name}")
-    rescue Nokogiri::XML::SyntaxError => e
-      Rails.logger.error("Failed to parse XML for template #{name}: #{e.message}")
+    rescue Nokogiri::XML::SyntaxError => exception
+      Rails.logger.error("Failed to parse XML for template #{name}: #{exception.message}")
       raise
-    rescue StandardError => e
-      Rails.logger.error("Failed to sync configs for template #{name}: #{e.message}")
+    rescue StandardError => exception
+      Rails.logger.error("Failed to sync configs for template #{name}: #{exception.message}")
       raise
     end
   end

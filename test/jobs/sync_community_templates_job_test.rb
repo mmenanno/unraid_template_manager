@@ -42,9 +42,9 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
       .returns(mock_response)
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 1, result[:created]
-    assert_equal 0, result[:updated]
-    assert_equal 0, result[:errors]
+    assert_equal(1, result[:created])
+    assert_equal(0, result[:updated])
+    assert_equal(0, result[:errors])
   end
 
   test "should create community template with correct attributes" do
@@ -65,10 +65,10 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     community_template = Template.community.first
 
-    assert_equal "duplicati", community_template.name
-    assert_equal "host", community_template.network
-    assert_equal "https://example.com/icon.png", community_template.banner
-    assert_equal "http://[IP]:[PORT:8200]/web", community_template.webui
+    assert_equal("duplicati", community_template.name)
+    assert_equal("host", community_template.network)
+    assert_equal("https://example.com/icon.png", community_template.banner)
+    assert_equal("http://[IP]:[PORT:8200]/web", community_template.webui)
   end
 
   test "should create template comparison when syncing community templates" do
@@ -87,7 +87,7 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 1, TemplateComparison.count
+    assert_equal(1, TemplateComparison.count)
   end
 
   test "should update existing community templates" do
@@ -114,12 +114,12 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 0, result[:created]
-    assert_equal 1, result[:updated]
+    assert_equal(0, result[:created])
+    assert_equal(1, result[:updated])
 
     community_template.reload
 
-    assert_equal "host", community_template.network
+    assert_equal("host", community_template.network)
   end
 
   test "should handle API errors gracefully" do
@@ -129,9 +129,9 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 0, result[:created]
-    assert_equal 0, result[:updated]
-    assert_equal 1, result[:errors]
+    assert_equal(0, result[:created])
+    assert_equal(0, result[:updated])
+    assert_equal(1, result[:errors])
   end
 
   test "should skip templates marked as not in community" do
@@ -144,9 +144,9 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 0, result[:created]
-    assert_equal 0, result[:updated]
-    assert_equal 0, result[:errors]
+    assert_equal(0, result[:created])
+    assert_equal(0, result[:updated])
+    assert_equal(0, result[:errors])
   end
 
   test "should process templates not marked as not in community" do
@@ -167,9 +167,9 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 1, result[:created]
-    assert_equal 0, result[:updated]
-    assert_equal 0, result[:errors]
+    assert_equal(1, result[:created])
+    assert_equal(0, result[:updated])
+    assert_equal(0, result[:errors])
   end
 
   test "should handle templates with empty TemplateURL by building XML from feed data" do
@@ -218,9 +218,9 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     result = SyncCommunityTemplatesJob.perform_now
 
-    assert_equal 1, result[:created]
-    assert_equal 0, result[:updated]
-    assert_equal 0, result[:errors]
+    assert_equal(1, result[:created])
+    assert_equal(0, result[:updated])
+    assert_equal(0, result[:errors])
   end
 
   test "should generate valid XML content when TemplateURL is empty" do
@@ -262,10 +262,10 @@ class SyncCommunityTemplatesJobTest < ActiveJob::TestCase
 
     community_template = Template.community.find_by(repository: "lscr.io/linuxserver/homeassistant")
 
-    refute_nil community_template
-    refute_nil community_template.xml_content
-    assert_includes community_template.xml_content, "<Name>homeassistant</Name>"
-    assert_includes community_template.xml_content, "<Repository>lscr.io/linuxserver/homeassistant</Repository>"
-    assert_includes community_template.xml_content, "Config"
+    refute_nil(community_template)
+    refute_nil(community_template.xml_content)
+    assert_includes(community_template.xml_content, "<Name>homeassistant</Name>")
+    assert_includes(community_template.xml_content, "<Repository>lscr.io/linuxserver/homeassistant</Repository>")
+    assert_includes(community_template.xml_content, "Config")
   end
 end

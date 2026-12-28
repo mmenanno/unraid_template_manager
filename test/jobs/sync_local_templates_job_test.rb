@@ -32,11 +32,11 @@ class SyncLocalTemplatesJobTest < ActiveJob::TestCase
       SyncLocalTemplatesJob.perform_now
     end
 
-    assert_equal 1, Template.local.count
+    assert_equal(1, Template.local.count)
     template = Template.local.first
 
-    assert_equal "test-app", template.name
-    assert_equal "lscr.io/linuxserver/test-app:latest", template.repository
+    assert_equal("test-app", template.name)
+    assert_equal("lscr.io/linuxserver/test-app:latest", template.repository)
   end
 
   test "should handle job failures gracefully" do

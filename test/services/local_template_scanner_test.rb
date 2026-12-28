@@ -19,12 +19,12 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
 
     templates = @scanner.scan_templates
 
-    assert_equal 2, templates.size
+    assert_equal(2, templates.size)
     duplicati_template = templates.find { |t| t[:name] == "duplicati" }
 
-    refute_nil duplicati_template
-    assert_equal "lscr.io/linuxserver/duplicati:latest", duplicati_template[:repository]
-    assert_equal "local", duplicati_template[:source]
+    refute_nil(duplicati_template)
+    assert_equal("lscr.io/linuxserver/duplicati:latest", duplicati_template[:repository])
+    assert_equal("local", duplicati_template[:source])
   end
 
   test "should raise error if directory does not exist" do
@@ -42,8 +42,8 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
     templates = @scanner.scan_templates
 
     # Should return only the valid template
-    assert_equal 1, templates.size
-    assert_equal "duplicati", templates.first[:name]
+    assert_equal(1, templates.size)
+    assert_equal("duplicati", templates.first[:name])
   end
 
   test "should find template by name" do
@@ -51,32 +51,32 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
 
     template = @scanner.find_template_by_name("duplicati")
 
-    refute_nil template
-    assert_equal "duplicati", template[:name]
+    refute_nil(template)
+    assert_equal("duplicati", template[:name])
   end
 
   test "should return nil for nonexistent template" do
     template = @scanner.find_template_by_name("nonexistent")
 
-    assert_nil template
+    assert_nil(template)
   end
 
   test "should sync local templates to database" do
     create_template_file("duplicati.xml", @sample_xml)
     create_template_file("plex.xml", modified_xml_for_plex)
 
-    assert_difference "Template.count", 2 do
+    assert_difference("Template.count", 2) do
       result = @scanner.sync_local_templates!
 
-      assert_equal 2, result[:created]
+      assert_equal(2, result[:created])
     end
 
     duplicati = Template.find_by(name: "duplicati")
 
-    refute_nil duplicati
-    assert_equal "local", duplicati.source
-    assert_equal "active", duplicati.status
-    assert_predicate duplicati.template_configs, :any?
+    refute_nil(duplicati)
+    assert_equal("local", duplicati.source)
+    assert_equal("active", duplicati.status)
+    assert_predicate(duplicati.template_configs, :any?)
   end
 
   test "should update existing templates when XML changes" do
@@ -92,14 +92,14 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
     create_template_file("duplicati.xml", modified_xml)
 
     # Second sync - should update existing template
-    assert_no_difference "Template.count" do
+    assert_no_difference("Template.count") do
       @scanner.sync_local_templates!
     end
 
     updated_template = Template.find_by(repository: "lscr.io/linuxserver/duplicati:latest")
 
-    assert_equal "duplicati-modified", updated_template.name
-    assert_operator updated_template.last_updated_at, :>, original_updated_at
+    assert_equal("duplicati-modified", updated_template.name)
+    assert_operator(updated_template.last_updated_at, :>, original_updated_at)
   end
 
   test "should mark missing templates as inactive" do
@@ -109,7 +109,7 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
 
     template = Template.find_by(name: "duplicati")
 
-    assert_equal "active", template.status
+    assert_equal("active", template.status)
 
     # Remove the file and sync again
     File.delete(File.join(@temp_dir, "duplicati.xml"))
@@ -117,7 +117,7 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
 
     template.reload
 
-    assert_equal "inactive", template.status
+    assert_equal("inactive", template.status)
   end
 
   test "should handle binary files gracefully" do
@@ -128,7 +128,7 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
     # Should not crash and return empty array
     templates = @scanner.scan_templates
 
-    assert_empty templates
+    assert_empty(templates)
   end
 
   test "should extract template data correctly" do
@@ -137,13 +137,13 @@ class LocalTemplateScannerTest < ActiveSupport::TestCase
     templates = @scanner.scan_templates
     template = templates.first
 
-    assert_equal "duplicati", template[:name]
-    assert_equal "lscr.io/linuxserver/duplicati:latest", template[:repository]
-    assert_equal "bridge", template[:network]
-    assert_equal "Backup:", template[:category]
-    assert_includes template[:xml_content], "<Container version=\"2\">"
-    assert_equal File.join(@temp_dir, "duplicati.xml"), template[:local_path]
-    assert_kind_of Time, template[:last_updated_at]
+    assert_equal("duplicati", template[:name])
+    assert_equal("lscr.io/linuxserver/duplicati:latest", template[:repository])
+    assert_equal("bridge", template[:network])
+    assert_equal("Backup:", template[:category])
+    assert_includes(template[:xml_content], "<Container version=\"2\">")
+    assert_equal(File.join(@temp_dir, "duplicati.xml"), template[:local_path])
+    assert_kind_of(Time, template[:last_updated_at])
   end
 
   private

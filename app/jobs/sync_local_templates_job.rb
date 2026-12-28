@@ -20,9 +20,9 @@ class SyncLocalTemplatesJob < ApplicationJob
       SyncCommunityTemplatesJob.perform_later
 
       result
-    rescue StandardError => e
-      Rails.logger.error("Local template sync failed: #{e.message}")
-      job_run.fail!(e.message)
+    rescue StandardError => exception
+      Rails.logger.error("Local template sync failed: #{exception.message}")
+      job_run.fail!(exception.message)
       raise
     end
   end

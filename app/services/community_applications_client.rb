@@ -19,8 +19,8 @@ class CommunityApplicationsClient
     raise FeedUnavailableError, "Failed to fetch feed: #{response.status} #{response.reason_phrase}" unless response.success?
 
     parse_feed(response.body)
-  rescue Faraday::Error => e
-    raise FeedUnavailableError, "Network error fetching feed: #{e.message}"
+  rescue Faraday::Error => exception
+    raise FeedUnavailableError, "Network error fetching feed: #{exception.message}"
   end
 
   def find_template_by_repository(repository)
@@ -97,8 +97,8 @@ class CommunityApplicationsClient
 
   def parse_feed(json_content)
     JSON.parse(json_content)
-  rescue JSON::ParserError => e
-    raise ParseError, "Invalid JSON in feed: #{e.message}"
+  rescue JSON::ParserError => exception
+    raise ParseError, "Invalid JSON in feed: #{exception.message}"
   end
 
   def normalize_repository(repository)

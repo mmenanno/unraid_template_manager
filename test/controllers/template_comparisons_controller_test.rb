@@ -59,7 +59,7 @@ class TemplateComparisonsControllerTest < ActionDispatch::IntegrationTest
       },
     }
 
-    assert_redirected_to @comparison
+    assert_redirected_to(@comparison)
     @comparison.reload
 
     assert_equal("reviewed", @comparison.status)
