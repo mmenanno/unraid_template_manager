@@ -26,14 +26,18 @@ jobs:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
       # "gh pr merge --auto" merges at once when nothing is required, so refuse
-      # to run it unless main still requires every CI check to pass. Docker
-      # updates are left out because CI never builds the image.
+      # to run it unless main still requires every CI check to pass. Updates to
+      # the Dockerfile or deploy.yml are left out because CI never runs them.
       - name: Enable auto-merge for Dependabot PRs
         if: |
-          steps.dependabot-metadata.outputs.package-ecosystem != 'docker' &&
           (steps.dependabot-metadata.outputs.update-type == 'version-update:semver-minor' ||
            steps.dependabot-metadata.outputs.update-type == 'version-update:semver-patch')
         run: |
+          files=$(gh pr diff "$PR_URL" --name-only)
+          if grep -qxE 'Dockerfile|\.github/workflows/deploy\.yml' <<< "$files"; then
+            echo "::notice::CI does not run a file this PR changes, so merge it by hand."
+            exit 0
+          fi
           required=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$BASE_REF" \
             --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | join("\n")')
           for check in "Validate / Tests" "Validate / Quality (brakeman)" "Validate / Quality (importmap)" \
