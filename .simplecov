@@ -2,12 +2,8 @@
 
 FileUtils.rm_f("coverage/.resultset.json")
 
-SimpleCov.start("rails") do
-  enable_coverage :branch
-  primary_coverage :branch
-
-  at_exit do
-    SimpleCov.formatter = SimpleCov::Formatter::SimpleFormatter
-    SimpleCov.result.format!
-  end
+SimpleCov.configure do
+  load_profile("rails")
+  enable_coverage(:branch)
+  primary_coverage(:branch)
 end

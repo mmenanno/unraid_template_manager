@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
-require "simplecov" unless ENV["NO_COVERAGE"]
+unless ENV["NO_COVERAGE"]
+  require "simplecov"
+  SimpleCov.start
+end
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
