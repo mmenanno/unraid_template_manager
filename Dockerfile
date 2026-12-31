@@ -9,7 +9,7 @@
 
 # Make sure this tag matches the Ruby version in .ruby-version. It is written out,
 # not passed in as an ARG, so that Dependabot can read it.
-FROM docker.io/library/ruby:4.0.10-slim AS base
+FROM docker.io/library/ruby:4.1.0-slim AS base
 
 # Rails app lives here
 WORKDIR /rails
